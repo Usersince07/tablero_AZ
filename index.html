@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gobernanza Turística Puyehue — Tablero Social Municipal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Paleta Azul Institucional Municipalidad de Puyehue + Estilo Facebook */
+      --muni-navy: #0b2545;
+      --muni-blue: #134074;
+      --muni-blue-hover: #0d315c;
+      --muni-azure: #1877f2;
+      --muni-sky: #e7f3ff;
+      --muni-bg: #f0f2f5;
+      --muni-card: #ffffff;
+      --muni-border: #dadde1;
+      --muni-text: #050505;
+      --muni-muted: #65676b;
+    }
+
+    * { box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { margin: 0; background-color: var(--muni-bg); color: var(--muni-text); }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(19, 64, 116, 0.22); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(19, 64, 116, 0.38); }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .pulse-dot { animation: pulseDot 1.8s infinite ease-in-out; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#f0f2f5] text-[#050505]">
+
+  <!-- ========================================================= -->
+  <!-- 1. BARRA SUPERIOR TIPO FACEBOOK (AZUL INSTITUCIONAL PUYEHUE) -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-30 h-14 bg-[#134074] text-white shadow-md px-3 lg:px-4 flex items-center justify-between gap-3 border-b border-[#0b2545]">
+    <!-- Marca + Buscador -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button onclick="setView('feed')" class="w-10 h-10 rounded-full bg-white text-[#134074] font-extrabold text-xl flex items-center justify-center shadow shrink-0 hover:bg-[#e7f3ff] transition" title="Gobernanza Turística Puyehue">
+        P
+      </button>
+      <div class="hidden sm:block leading-tight mr-1">
+        <div class="text-[10px] uppercase tracking-wider text-sky-200 font-semibold">I. Municipalidad de Puyehue</div>
+        <div class="text-sm font-bold tracking-tight text-white">Gobernanza Turística</div>
+      </div>
+
+      <div class="relative hidden md:block w-64 xl:w-72">
+        <input id="global-search" oninput="renderFeed()" type="text" placeholder="Buscar en Gobernanza Puyehue..." class="w-full bg-[#0b2545]/80 text-white placeholder-sky-200/75 text-xs rounded-full pl-9 pr-3 py-2 border border-sky-300/20 focus:outline-none focus:bg-[#0b2545] focus:border-sky-300" />
+        <svg class="w-4 h-4 text-sky-200/80 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Pestañas Centrales Estilo Facebook -->
+    <nav class="flex items-center gap-1 sm:gap-2">
+      <button onclick="setView('feed')" id="nav-feed" class="nav-tab px-3 sm:px-5 py-2 rounded-lg text-xs font-bold bg-white/15 text-white border-b-2 border-sky-300 transition">
+        Monitor &amp; Muro
+      </button>
+      <button onclick="setView('raci')" id="nav-raci" class="nav-tab px-3 sm:px-5 py-2 rounded-lg text-xs font-semibold text-sky-100/80 hover:bg-white/10 transition">
+        Matriz RACI
+      </button>
+      <button onclick="setView('sla')" id="nav-sla" class="nav-tab px-3 sm:px-5 py-2 rounded-lg text-xs font-semibold text-sky-100/80 hover:bg-white/10 transition">
+        Flujos SLA
+      </button>
+      <button onclick="setView('ruta')" id="nav-ruta" class="nav-tab px-3 sm:px-5 py-2 rounded-lg text-xs font-semibold text-sky-100/80 hover:bg-white/10 transition hidden sm:inline-block">
+        Hoja de Ruta
+      </button>
+    </nav>
+
+    <!-- Acciones Derecha: Formulario + Escenario -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button onclick="openFormModal()" class="px-3 py-1.5 rounded-full bg-[#1877f2] hover:bg-[#166fe5] text-white text-xs font-bold shadow-xs transition cursor-pointer flex items-center gap-1.5">
+        <span>+</span><span class="hidden sm:inline">Reportar Novedad</span>
+      </button>
+      <a href="https://municipalidaddepuyehue.cl/" target="_blank" rel="noopener noreferrer" class="hidden xl:inline-flex items-center px-2.5 py-1.5 rounded-full bg-[#0b2545] hover:bg-[#081b33] text-sky-200 text-[11px] font-semibold border border-sky-400/25 transition">
+        Portal Muni ↗
+      </a>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- 2. LAYOUT PRINCIPAL EN 3 COLUMNAS (ESTILO FACEBOOK)       -->
+  <!-- ========================================================= -->
+  <div class="flex-1 w-full max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 p-3 lg:p-4 items-start">
+
+    <!-- ======================================================= -->
+    <!-- COLUMNA IZQUIERDA (3 cols): MÓDULOS + SIMULADOR ESCENARIO -->
+    <!-- ======================================================= -->
+    <aside class="lg:col-span-3 space-y-4 lg:sticky lg:top-20">
+
+      <!-- Tarjeta Menú Lateral Estilo Facebook -->
+      <div class="bg-white rounded-xl border border-[#dadde1] shadow-xs p-2.5 space-y-1">
+        <div class="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#65676b]">
+          Módulos del Protocolo
+        </div>
+
+        <button onclick="setView('feed')" id="side-feed" class="side-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-[#e7f3ff] text-[#134074] font-bold text-xs text-left transition">
+          <span class="w-7 h-7 rounded-full bg-[#134074] text-white flex items-center justify-center text-xs">📊</span>
+          <span>Monitor de Control y KPIs</span>
+        </button>
+
+        <button onclick="setView('raci')" id="side-raci" class="side-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#f0f2f5] text-[#050505] font-semibold text-xs text-left transition">
+          <span class="w-7 h-7 rounded-full bg-[#e7f3ff] text-[#134074] flex items-center justify-center text-xs">📋</span>
+          <span>Gobernanza y Matriz RACI</span>
+        </button>
+
+        <button onclick="setView('sla')" id="side-sla" class="side-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#f0f2f5] text-[#050505] font-semibold text-xs text-left transition">
+          <span class="w-7 h-7 rounded-full bg-[#e7f3ff] text-[#134074] flex items-center justify-center text-xs">⚡</span>
+          <span>Flujos de Decisión y SLA</span>
+        </button>
+
+        <button onclick="setView('ruta')" id="side-ruta" class="side-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#f0f2f5] text-[#050505] font-semibold text-xs text-left transition">
+          <span class="w-7 h-7 rounded-full bg-[#e7f3ff] text-[#134074] flex items-center justify-center text-xs">🗺️</span>
+          <span>Hoja de Ruta (6 Etapas)</span>
+        </button>
+
+        <button onclick="setView('spitch')" id="side-spitch" class="side-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#f0f2f5] text-[#050505] font-semibold text-xs text-left transition">
+          <span class="w-7 h-7 rounded-full bg-[#e7f3ff] text-[#134074] flex items-center justify-center text-xs">🏛️</span>
+          <span>Protocolo Institucional</span>
+        </button>
+      </div>
+
+      <!-- Simulador de Escenarios en Vivo -->
+      <div class="bg-white rounded-xl border border-[#dadde1] shadow-xs p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-[#134074]">Simulador Escenario</span>
+          <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#e7f3ff] text-[#134074]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#1877f2] pulse-dot"></span> EN VIVO
+          </span>
+        </div>
+
+        <select id="scenario-select" onchange="changeScenario(this.value)" class="w-full text-xs font-semibold rounded-lg border border-[#dadde1] bg-[#f0f2f5] px-3 py-2 text-[#050505] focus:outline-none focus:ring-2 focus:ring-[#1877f2] cursor-pointer">
+          <option value="normal">🟢 Temp. Alta — Verano (Normal)</option>
+          <option value="alerta">🟡 Alerta Preventiva — Pico Fin de Semana</option>
+          <option value="roja">🔴 Alerta Roja — Cierre Paso Samoré / COGRID</option>
+        </select>
+
+        <p id="scenario-desc" class="text-[11px] text-[#65676b] leading-relaxed">
+          15 dic – 15 mar · Célula Operativa semanal obligatoria y monitoreo Ruta CH-215.
+        </p>
+
+        <div class="pt-2 border-t border-[#dadde1] flex items-center justify-between text-[11px]">
+          <span class="font-semibold text-[#65676b]">Bootcamp Puyehue · Eq. 4</span>
+          <span class="px-2 py-0.5 rounded bg-[#e7f3ff] text-[#134074] font-bold">Prioridad N.° 2</span>
+        </div>
+      </div>
+
+      <!-- Acceso Rápido a Google Forms -->
+      <div class="bg-white rounded-xl border border-[#dadde1] shadow-xs p-3.5 space-y-2">
+        <div class="text-xs font-bold text-[#050505]">Regla del Dato Único (&lt;24h)</div>
+        <p class="text-[11px] text-[#65676b]">Ingresa reportes gremiales o en terreno directamente al circuito municipal.</p>
+        <button onclick="openFormModal()" class="w-full py-2 px-3 rounded-lg bg-[#134074] hover:bg-[#0d315c] text-white text-xs font-bold transition cursor-pointer">
+          Abrir Formulario Integrado
+        </button>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSebY3OtnyvBAAnrFTekLYMP_VmNiJVT-xcCUDmrWcj3R6oQtQ/viewform" target="_blank" rel="noopener noreferrer" class="block text-center text-[11px] font-semibold text-[#1877f2] hover:underline pt-0.5">
+          Abrir enlace Google Forms oficial ↗
+        </a>
+      </div>
+    </aside>
+
+    <!-- ======================================================= -->
+    <!-- COLUMNA CENTRAL (6 cols): FILTROS + POSTS + 3 KPIs + BITÁCORA -->
+    <!-- ======================================================= -->
+    <main class="lg:col-span-6 space-y-4">
+
+      <!-- VISTA 1: MONITOR & MURO SOCIAL -->
+      <div id="view-feed" class="space-y-4">
+
+        <!-- Barra de Niveles Multinivel (Estilo Pills Superiores) -->
+        <div class="bg-white rounded-xl border border-[#dadde1] shadow-xs p-2.5 flex flex-wrap items-center gap-1.5">
+          <button onclick="setNivel('todos')" id="pill-todos" class="nivel-pill px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#134074] text-white transition cursor-pointer">
+            Todos los Niveles
+          </button>
+          <button onclick="setNivel('estrategico')" id="pill-estrategico" class="nivel-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#f0f2f5] text-[#050505] hover:bg-[#e4e6eb] transition cursor-pointer">
+            Nivel 1: Estratégico
+          </button>
+          <button onclick="setNivel('tactico')" id="pill-tactico" class="nivel-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#f0f2f5] text-[#050505] hover:bg-[#e4e6eb] transition cursor-pointer">
+            Nivel 2: Táctico
+          </button>
+          <button onclick="setNivel('operativo')" id="pill-operativo" class="nivel-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#f0f2f5] text-[#050505] hover:bg-[#e4e6eb] transition cursor-pointer">
+            Nivel 3: Operativo
+          </button>
+        </div>
+
+        <!-- POST PRINCIPAL ESTILO FACEBOOK: SEMÁFORO OPERATIVO -->
+        <article class="bg-white rounded-xl border border-[#dadde1] shadow-xs overflow-hidden">
+          <div class="p-4 pb-3">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-full bg-[#134074] text-white font-bold flex items-center justify-center text-sm">
+                  GP
+                </div>
+                <div>
+                  <div class="text-sm font-bold text-[#050505]">Gobernanza Puyehue</div>
+                  <div class="text-[11px] text-[#65676b]">Hace 2 horas · Público · 🌐</div>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-[#65676b] px-2">•••</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span id="fb-semaforo-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300">
+                <span id="fb-semaforo-dot" class="w-2 h-2 rounded-full bg-emerald-600 pulse-dot"></span>
+                <span id="fb-semaforo-text">SEMÁFORO OPERATIVO: NORMAL (VERDE)</span>
+              </span>
+              <span id="fb-sla-badge" class="px-2.5 py-1 rounded-md text-xs font-bold bg-[#e7f3ff] text-[#134074] border border-sky-200">
+                SLA Validación: Máx. 4 hrs
+              </span>
+            </div>
+
+            <div class="text-xs text-[#65676b] mb-2">
+              Validado por <strong id="fb-validadores" class="text-[#050505]">14 personas</strong> · Regla del Dato Único (&lt;24h)
+            </div>
+
+            <h2 id="fb-main-title" class="text-base sm:text-lg font-extrabold text-[#050505] leading-snug mb-1">
+              Operación Estival Fluida en Entre Lagos, Termas y Paso Fronterizo
+            </h2>
+            <p id="fb-main-body" class="text-xs sm:text-sm text-[#050505]/90 leading-relaxed mb-3">
+              Operación estándar reforzada de verano. Monitoreo semanal de ocupación y mantenimiento preventivo de espacios públicos.
+            </p>
+
+            <div class="bg-[#f0f2f5] rounded-lg px-3 py-2 text-[11px] text-[#65676b] flex flex-wrap items-center justify-between gap-2">
+              <span><strong>Régimen:</strong> Temporada Alta (Verano Escalada: Nivel Operativo 15 dic - 15 mar)</span>
+              <span id="fb-reactions-summary" class="font-semibold text-[#134074]">👍 ❤️ ✅ Reacciones de validación · 23 comentarios</span>
+            </div>
+          </div>
+
+          <!-- Barra Social: Me gusta / Comentar / Compartir -->
+          <div class="border-t border-[#dadde1] px-2 py-1 grid grid-cols-3 text-xs font-bold text-[#65676b]">
+            <button onclick="likePost('main')" class="py-2 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <span>👍</span><span id="like-count-main">Validar (14)</span>
+            </button>
+            <button onclick="focusComment('main')" class="py-2 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <span>💬</span><span>Comentar</span>
+            </button>
+            <button onclick="openFormModal()" class="py-2 rounded-lg hover:bg-[#f0f2f5] flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <span>↪</span><span>Reportar</span>
+            </button>
+          </div>
+
+          <!-- Comentarios del Post Principal -->
+          <div class="bg-[#f7f8fa] border-t border-[#dadde1] px-4 py-3 space-y-2.5">
+            <div id="comments-main" class="space-y-2 text-xs">
+              <div class="bg-white rounded-xl px-3 py-2 border border-[#dadde1]/70">
+                <span class="font-bold text-[#134074]">Unidad de Turismo Municipal:</span>
+                <span class="text-[#050505]"> Coordinación activa con gremios de alojamiento y transporte turístico en sector Entre Lagos.</span>
+              </div>
+              <div class="bg-white rounded-xl px-3 py-2 border border-[#dadde1]/70">
+                <span class="font-bold text-[#134074]">Seguridad Pública / Vialidad:</span>
+                <span class="text-[#050505]"> Enlace operativo verificado en CH-215 y protocolo preventivo de temporada.</span>
+              </div>
+            </div>
+
+            <form onsubmit="addComment(event, 'main')" class="flex items-center gap-2 pt-1">
+              <input id="comment-input-main" type="text" placeholder="Escribe una observación o validación de coordinación..." class="flex-1 bg-white border border-[#dadde1] rounded-full px-3.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#1877f2]" />
+              <button type="submit" class="px-3 py-1.5 rounded-full bg-[#134074] hover:bg-[#0d315c] text-white text-xs font-bold cursor-pointer">Publicar</button>
+            </form>
+          </div>
+        </article>
+
+        <!-- 3 TARJETAS DE KPIs ESTILO POSTS DE FACEBOOK -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+
+          <!-- KPI 1: OCUPACIÓN FORMAL -->
+          <article class="bg-white rounded-xl border border-[#dadde1] shadow-xs flex flex-col justify-between overflow-hidden">
+            <div class="p-3.5">
+              <div class="flex items-center justify-between text-[11px] text-[#65676b] mb-2">
+                <span class="font-bold text-[#134074]">Gobernanza Puyehue</span>
+                <span>Hoy · 🌐</span>
+              </div>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-[11px] font-extrabold uppercase text-[#050505]">1. Ocupación Formal</span>
+                <span id="fb-occ-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">Media (45-75%)</span>
+              </div>
+              <div class="my-1.5">
+                <span id="fb-occ-val" class="text-2xl font-extrabold text-[#134074]">68%</span>
+                <span class="text-xs font-semibold text-[#65676b]">alojamientos</span>
+              </div>
+              <p class="text-[11px] text-[#65676b] leading-snug">
+                Umbral Saturación: &gt;75% (gatilla refuerzo aseo).
+              </p>
+            </div>
+            <div class="border-t border-[#dadde1] px-3 py-1.5 bg-[#f7f8fa] flex items-center justify-between text-[11px] font-semibold text-[#65676b]">
+              <button onclick="likePost('occ')" class="hover:text-[#1877f2] cursor-pointer">👍 Validar</button>
+              <button onclick="openFormModal()" class="hover:text-[#1877f2] cursor-pointer">+ Dato</button>
+            </div>
+          </article>
+
+          <!-- KPI 2: PASO SAMORÉ (CH-215) -->
+          <article class="bg-white rounded-xl border border-[#dadde1] shadow-xs flex flex-col justify-between overflow-hidden">
+            <div class="p-3.5">
+              <div class="flex items-center justify-between text-[11px] text-[#65676b] mb-2">
+                <span class="font-bold text-[#134074]">Gobernanza Puyehue</span>
+                <span>Hoy · 🌐</span>
+              </div>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-[11px] font-extrabold uppercase text-[#050505]">2. Paso Samoré (CH-215)</span>
+                <span id="fb-paso-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">Normal (&lt;1.500)</span>
+              </div>
+              <div class="my-1.5">
+                <span id="fb-paso-val" class="text-2xl font-extrabold text-[#134074]">1.320</span>
+                <span class="text-xs font-semibold text-[#65676b]">pers/día</span>
+              </div>
+              <p class="text-[11px] text-[#65676b] leading-snug">
+                Alerta: 1.5k-3k | Roja: &gt;3.000 o cierre ruta.
+              </p>
+            </div>
+            <div class="border-t border-[#dadde1] px-3 py-1.5 bg-[#f7f8fa] flex items-center justify-between text-[11px] font-semibold text-[#65676b]">
+              <button onclick="likePost('paso')" class="hover:text-[#1877f2] cursor-pointer">👍 Validar</button>
+              <button onclick="setView('sla')" class="hover:text-[#1877f2] cursor-pointer">SLA</button>
+            </div>
+          </article>
+
+          <!-- KPI 3: ATRACTIVOS ANCLA CONAF / TERMAS -->
+          <article class="bg-white rounded-xl border border-[#dadde1] shadow-xs flex flex-col justify-between overflow-hidden">
+            <div class="p-3.5">
+              <div class="flex items-center justify-between text-[11px] text-[#65676b] mb-2">
+                <span class="font-bold text-[#134074]">Gobernanza Puyehue</span>
+                <span>Hoy · 🌐</span>
+              </div>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-[11px] font-extrabold uppercase text-[#050505]">3. Atractivos Ancla</span>
+                <span id="fb-conaf-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">Capacidad OK</span>
+              </div>
+              <div class="my-1.5">
+                <span id="fb-conaf-val" class="text-2xl font-extrabold text-[#134074]">65%</span>
+                <span class="text-xs font-semibold text-[#65676b]">CONAF / Termas</span>
+              </div>
+              <p class="text-[11px] text-[#65676b] leading-snug">
+                Senderos operativos - Eventos &lt;1.000 asist.
+              </p>
+            </div>
+            <div class="border-t border-[#dadde1] px-3 py-1.5 bg-[#f7f8fa] flex items-center justify-between text-[11px] font-semibold text-[#65676b]">
+              <button onclick="likePost('conaf')" class="hover:text-[#1877f2] cursor-pointer">👍 Validar</button>
+              <button onclick="setView('raci')" class="hover:text-[#1877f2] cursor-pointer">RACI</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- BITÁCORA OPERATIVA ESTANDARIZADA (ESTILO PUBLICACIONES EN MURO) -->
+        <section class="bg-white rounded-xl border border-[#dadde1] shadow-xs p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#dadde1] pb-2.5">
+            <div>
+              <h3 class="text-sm font-extrabold text-[#050505]">Bitácora Célula Operativa (Volcado Dato Único)</h3>
+              <p class="text-[11px] text-[#65676b]">Mensajería estandarizada con etiqueta obligatoria y trazabilidad &lt;24h</p>
+            </div>
+            <select id="bitacora-filter" onchange="renderFeed()" class="text-xs font-semibold bg-[#f0f2f5] border border-[#dadde1] rounded-lg px-2.5 py-1.5 text-[#050505]">
+              <option value="ALL">Todas las etiquetas</option>
+              <option value="ESTADO RUTA/PASO">[ESTADO RUTA/PASO]</option>
+              <option value="REQUERIMIENTO OPERATIVO">[REQUERIMIENTO OPERATIVO]</option>
+              <option value="ALERTA ROJA">[ALERTA ROJA]</option>
+              <option value="REPORTE GREMIO">[REPORTE GREMIO]</option>
+            </select>
+          </div>
+
+          <form onsubmit="addBitacoraItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-[#f0f2f5] p-2.5 rounded-xl">
+            <select id="b-tag" class="sm:col-span-3 text-xs font-semibold bg-white border border-[#dadde1] rounded-lg px-2 py-2">
+              <option value="ESTADO RUTA/PASO">[ESTADO RUTA/PASO]</option>
+              <option value="REQUERIMIENTO OPERATIVO">[REQUERIMIENTO OPERATIVO]</option>
+              <option value="ALERTA ROJA">[ALERTA ROJA]</option>
+              <option value="REPORTE GREMIO">[REPORTE GREMIO]</option>
+            </select>
+            <input id="b-unit" type="text" placeholder="Unidad / Emisor" class="sm:col-span-3 text-xs bg-white border border-[#dadde1] rounded-lg px-2.5 py-2" />
+            <input id="b-text" type="text" required placeholder="Novedad o requerimiento operativo..." class="sm:col-span-4 text-xs bg-white border border-[#dadde1] rounded-lg px-2.5 py-2" />
+            <button type="submit" class="sm:col-span-2 bg-[#134074] hover:bg-[#0d315c] text-white text-xs font-bold rounded-lg py-2 px-3 cursor-pointer">
+              Registrar
+            </button>
+          </form>
+
+          <div id="bitacora-list" class="space-y-2.5">
+            <!-- Renderizado por JS -->
+          </div>
+        </section>
+      </div>
+
+      <!-- VISTA 2: MATRIZ RACI -->
+      <div id="view-raci" class="hidden bg-white rounded-xl border border-[#dadde1] shadow-xs p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-[#dadde1] pb-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase text-[#1877f2]">Gobernanza Multinivel · 7 Ámbitos</span>
+            <h2 class="text-lg font-extrabold text-[#050505]">Matriz de Decisiones y Roles RACI</h2>
+          </div>
+          <button onclick="setView('feed')" class="text-xs font-bold text-[#134074] hover:underline">← Volver al Muro</button>
+        </div>
+        <p class="text-xs text-[#65676b]">Ordena la coordinación público-privada sobre la orgánica municipal vigente de Puyehue sin crear burocracia paralela.</p>
+        <div class="overflow-x-auto border border-[#dadde1] rounded-xl">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-[#134074] text-white">
+              <tr>
+                <th class="p-2.5">Ámbito</th>
+                <th class="p-2.5">Ejecuta (R)</th>
+                <th class="p-2.5">Aprueba (A)</th>
+                <th class="p-2.5">Consulta (C)</th>
+                <th class="p-2.5">Informa (I)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#dadde1]">
+              <tr><td class="p-2.5 font-bold">1. Rumbo Estratégico (2-5 años)</td><td class="p-2.5">SECPLAN / Turismo</td><td class="p-2.5">Alcaldía / Consejo</td><td class="p-2.5">Gremios / SERNATUR</td><td class="p-2.5">Comunidad</td></tr>
+              <tr><td class="p-2.5 font-bold">2. Planificación Estacional</td><td class="p-2.5">Unidad Turismo</td><td class="p-2.5">Adm. Municipal</td><td class="p-2.5">DIDECO / Operaciones</td><td class="p-2.5">Célula Operativa</td></tr>
+              <tr><td class="p-2.5 font-bold">3. Aseo y Espacios Públicos</td><td class="p-2.5">Operaciones / Aseo</td><td class="p-2.5">Dir. Operaciones</td><td class="p-2.5">Inspección</td><td class="p-2.5">Gremios</td></tr>
+              <tr><td class="p-2.5 font-bold">4. Paso Samoré (CH-215)</td><td class="p-2.5">Seguridad / Vialidad</td><td class="p-2.5">Delegación / COGRID</td><td class="p-2.5">Carabineros / Pasos</td><td class="p-2.5">Turismo / Gremios</td></tr>
+              <tr><td class="p-2.5 font-bold">5. Atractivos Ancla</td><td class="p-2.5">CONAF / Termas</td><td class="p-2.5">Adm. Parque / Privado</td><td class="p-2.5">Unidad Turismo</td><td class="p-2.5">Visitantes</td></tr>
+              <tr><td class="p-2.5 font-bold">6. Reporte Ocupación Gremial</td><td class="p-2.5">Alojamientos / Gremios</td><td class="p-2.5">Unidad Turismo</td><td class="p-2.5">Cámara Turismo</td><td class="p-2.5">Consejo</td></tr>
+              <tr><td class="p-2.5 font-bold">7. Contingencias / Emergencia</td><td class="p-2.5">Encargado Emergencias</td><td class="p-2.5">Alcalde / COGRID</td><td class="p-2.5">Vialidad / Bomberos</td><td class="p-2.5">Toda la Red</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- VISTA 3: FLUJOS SLA -->
+      <div id="view-sla" class="hidden bg-white rounded-xl border border-[#dadde1] shadow-xs p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-[#dadde1] pb-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase text-[#1877f2]">Circuito Cerrado · 4 Fases</span>
+            <h2 class="text-lg font-extrabold text-[#050505]">Flujos de Decisión, SLA y Regla del Dato Único</h2>
+          </div>
+          <button onclick="setView('feed')" class="text-xs font-bold text-[#134074] hover:underline">← Volver al Muro</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="font-extrabold text-emerald-900">🟢 Semáforo Normal</div>
+            <div class="text-base font-extrabold text-emerald-800 mt-1">SLA Máx. 4 hrs</div>
+            <p class="text-emerald-700 mt-1">Ocupación &lt;75% y Paso Samoré &lt;1.500 pers/día.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="font-extrabold text-amber-900">🟡 Alerta Preventiva</div>
+            <div class="text-base font-extrabold text-amber-800 mt-1">SLA Máx. 1 hr</div>
+            <p class="text-amber-700 mt-1">Ocupación &gt;75% o flujo 1.500–3.000 pers/día.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-red-50 border border-red-200">
+            <div class="font-extrabold text-red-900">🔴 Alerta Roja</div>
+            <div class="text-base font-extrabold text-red-800 mt-1">SLA Máx. 30 min</div>
+            <p class="text-red-700 mt-1">&gt;3.000 pers/día, cierre CH-215 o activación COGRID.</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-[#f0f2f5] text-xs space-y-1.5">
+          <div class="font-bold text-[#134074]">Regla del Dato Único (&lt;24 horas):</div>
+          <p>Todo reporte ingresado desde terreno, gremios o canales de mensajería se consolida y valida en un único registro trazable en menos de 24 horas.</p>
+        </div>
+      </div>
+
+      <!-- VISTA 4: HOJA DE RUTA -->
+      <div id="view-ruta" class="hidden bg-white rounded-xl border border-[#dadde1] shadow-xs p-5 space-y-3">
+        <div class="flex items-center justify-between border-b border-[#dadde1] pb-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase text-[#1877f2]">Implementación Municipal</span>
+            <h2 class="text-lg font-extrabold text-[#050505]">Hoja de Ruta (6 Etapas de Validación)</h2>
+          </div>
+          <button onclick="setView('feed')" class="text-xs font-bold text-[#134074] hover:underline">← Volver al Muro</button>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div class="p-3 rounded-lg bg-[#e7f3ff] border border-sky-200 flex justify-between"><span><strong>1.</strong> Validación orgánica municipal y decreto protocolo</span><span class="font-bold text-[#134074]">Listo ✓</span></div>
+          <div class="p-3 rounded-lg bg-[#e7f3ff] border border-sky-200 flex justify-between"><span><strong>2.</strong> Matriz RACI y puntos focales por dirección</span><span class="font-bold text-[#134074]">Listo ✓</span></div>
+          <div class="p-3 rounded-lg bg-[#e7f3ff] border border-sky-200 flex justify-between"><span><strong>3.</strong> Enrolamiento 50 alojamientos y gremios (Forms)</span><span class="font-bold text-[#134074]">88% (44/50)</span></div>
+          <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 flex justify-between"><span><strong>4.</strong> Operación Célula Semanal (15 dic - 15 mar)</span><span class="font-bold text-amber-800">Activo</span></div>
+          <div class="p-3 rounded-lg bg-[#f0f2f5] border border-[#dadde1] flex justify-between"><span><strong>5.</strong> Control SLA y auditoría Dato Único (&lt;24h)</span><span class="font-semibold text-[#65676b]">En monitoreo</span></div>
+          <div class="p-3 rounded-lg bg-[#f0f2f5] border border-[#dadde1] flex justify-between"><span><strong>6.</strong> Evaluación estival y cartera inversión SECPLAN</span><span class="font-semibold text-[#65676b]">Cierre temporada</span></div>
+        </div>
+      </div>
+
+      <!-- VISTA 5: PROTOCOLO INSTITUCIONAL (SPITCH) -->
+      <div id="view-spitch" class="hidden bg-white rounded-xl border border-[#dadde1] shadow-xs p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-[#dadde1] pb-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase text-[#1877f2]">Gobernanza Multinivel</span>
+            <h2 class="text-lg font-extrabold text-[#050505]">Protocolo Institucional — Puyehue</h2>
+          </div>
+          <button onclick="setView('feed')" class="text-xs font-bold text-[#134074] hover:underline">← Volver al Muro</button>
+        </div>
+        <blockquote class="p-3.5 rounded-xl bg-[#e7f3ff] border-l-4 border-[#134074] text-xs leading-relaxed text-[#050505] italic">
+          "Lo que hoy presentamos no es una estructura nueva ni burocracia paralela: es una herramienta práctica para ordenar cómo conversan, deciden y coordinan los actores públicos y privados del turismo en Puyehue, usando la orgánica municipal que ya existe."
+        </blockquote>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 rounded-xl border border-[#dadde1]">
+            <div class="font-bold text-[#134074]">Nivel 1: Estratégico</div>
+            <p class="text-[#65676b] mt-1">Horizonte 2–5 años. Consejo Público-Privado y SECPLAN definen rumbo e inversión.</p>
+          </div>
+          <div class="p-3 rounded-xl border border-[#dadde1]">
+            <div class="font-bold text-[#134074]">Nivel 2: Táctico</div>
+            <p class="text-[#65676b] mt-1">Anual/estacional. Administración Municipal y direcciones coordinan turnos y recursos.</p>
+          </div>
+          <div class="p-3 rounded-xl border border-[#dadde1]">
+            <div class="font-bold text-[#134074]">Nivel 3: Operativo</div>
+            <p class="text-[#65676b] mt-1">Tiempo real en terreno ante contingencias o picos de demanda con SLA definidos.</p>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- ======================================================= -->
+    <!-- COLUMNA DERECHA (3 cols): ACTORES, CONTACTOS Y CONTROL SLA -->
+    <!-- ======================================================= -->
+    <aside class="lg:col-span-3 space-y-4 lg:sticky lg:top-20">
+
+      <!-- Actores y Contactos Activos (Estilo Panel Derecho Facebook) -->
+      <div class="bg-white rounded-xl border border-[#dadde1] shadow-xs p-3.5 space-y-3">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-[#134074]">
+          Actores y Contactos
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div class="flex items-center justify-between p-2 rounded-lg bg-[#f0f2f5]">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-full bg-[#134074] text-white font-bold flex items-center justify-center text-[11px]">CT</span>
+              <span class="font-semibold text-[#050505]">Consejo de Turismo</span>
+            </div>
+            <span class="text-[11px] font-bold text-emerald-700">(Activo)</span>
+          </div>
+
+          <div class="flex items-center justify-between p-2 rounded-lg bg-[#f0f2f5]">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-full bg-[#0b2545] text-white font-bold flex items-center justify-center text-[11px]">CE</span>
+              <span class="font-semibold text-[#050505]">Comité de Emergencia</span>
+            </div>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          </div>
+
+          <div class="flex items-center justify-between p-2 rounded-lg bg-[#f0f2f5]">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-full bg-[#1877f2] text-white font-bold flex items-center justify-center text-[11px]">CO</span>
+              <span class="font-semibold text-[#050505]">Célula Operativa Semanal</span>
+            </div>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#e7f3ff] text-[#134074]">05</span>
+          </div>
+        </div>
+
+        <div class="border-t border-[#dadde1] pt-2.5 space-y-2 text-xs">
+          <div class="text-[11px] font-bold text-[#65676b]">Enlaces en Línea</div>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-sky-100 text-[#134074] font-bold flex items-center justify-center text-[10px]">DG</span>
+              <div>
+                <div class="font-semibold text-[#050505] leading-none">Daniela Guzmán</div>
+                <div class="text-[10px] text-emerald-700 mt-0.5">Active online · Turismo</div>
+              </div>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-sky-100 text-[#134074] font-bold flex items-center justify-center text-[10px]">AN</span>
+              <div>
+                <div class="font-semibold text-[#050505] leading-none">Alexis Noguera</div>
+                <div class="text-[10px] text-emerald-700 mt-0.5">Active online · Operaciones</div>
+              </div>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Métricas de Control y Cumplimiento -->
+      <div class="bg-white rounded-xl border border-[#dadde1] shadow-xs p-3.5 space-y-2">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-[#134074]">
+          Control SLA y Reportes
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="p-2.5 rounded-lg bg-[#e7f3ff]">
+            <div class="text-[10px] text-[#134074] font-semibold">Cumplimiento SLA</div>
+            <div id="side-sla" class="text-base font-extrabold text-[#0b2545]">98%</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[#e7f3ff]">
+            <div class="text-[10px] text-[#134074] font-semibold">Reporte Gremios</div>
+            <div id="side-gremios" class="text-base font-extrabold text-[#0b2545]">88% (44/50)</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[#f0f2f5]">
+            <div class="text-[10px] text-[#65676b] font-semibold">Dato Único</div>
+            <div class="text-sm font-extrabold text-[#050505]">&lt;24h (96%)</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[#f0f2f5]">
+            <div class="text-[10px] text-[#65676b] font-semibold">Despliegue</div>
+            <div class="text-sm font-extrabold text-[#050505]">100% Terreno</div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL FORMULARIO INTEGRADO (REPORTE GREMIAL / TERRENO)    -->
+  <!-- ========================================================= -->
+  <div id="form-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-[#dadde1] overflow-hidden">
+      <div class="bg-[#134074] text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-sky-200 font-semibold">I. Municipalidad de Puyehue · Dato Único (&lt;24h)</div>
+          <h3 class="text-base font-bold">Registrar Novedad / Reporte Gremial</h3>
+        </div>
+        <button onclick="closeFormModal()" class="text-white/80 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <form onsubmit="submitFormReport(event)" class="p-5 space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-[#050505] mb-1">Actor / Establecimiento</label>
+            <input id="rf-actor" type="text" required placeholder="Ej: Hotel / Termas / Gremio" class="w-full rounded-lg border border-[#dadde1] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1877f2]" />
+          </div>
+          <div>
+            <label class="block font-bold text-[#050505] mb-1">Tipo de Reporte</label>
+            <select id="rf-tag" class="w-full rounded-lg border border-[#dadde1] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1877f2]">
+              <option value="REPORTE GREMIO">[REPORTE GREMIO]</option>
+              <option value="ESTADO RUTA/PASO">[ESTADO RUTA/PASO]</option>
+              <option value="REQUERIMIENTO OPERATIVO">[REQUERIMIENTO OPERATIVO]</option>
+              <option value="ALERTA ROJA">[ALERTA ROJA]</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#050505] mb-1">Detalle del Reporte</label>
+          <textarea id="rf-detalle" rows="3" required placeholder="Describe ocupación, flujo CH-215, aseo o contingencia..." class="w-full rounded-lg border border-[#dadde1] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1877f2]"></textarea>
+        </div>
+
+        <div class="bg-[#e7f3ff] border border-sky-200 rounded-lg p-2.5 flex items-center justify-between gap-2 text-[#134074]">
+          <span>Se publica en la bitácora y actualiza el conteo gremial.</span>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSebY3OtnyvBAAnrFTekLYMP_VmNiJVT-xcCUDmrWcj3R6oQtQ/viewform" target="_blank" rel="noopener noreferrer" class="underline font-bold shrink-0">Google Forms ↗</a>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeFormModal()" class="px-4 py-2 rounded-lg border border-[#dadde1] font-bold text-[#65676b] hover:bg-[#f0f2f5] cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#134074] hover:bg-[#0d315c] text-white font-bold cursor-pointer">Publicar en Muro</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SCRIPT INTERACTIVO                                        -->
+  <!-- ========================================================= -->
+  <script>
+    const state = {
+      nivel: 'todos',
+      scenario: 'normal',
+      gremios: 44,
+      gremiosTotal: 50,
+      likes: { main: 14, occ: 14, paso: 14, conaf: 14 },
+      bitacora: [
+        {
+          id: 1,
+          nivel: 'operativo',
+          tag: 'ESTADO RUTA/PASO',
+          unit: 'Vialidad / Carabineros',
+          time: 'Hoy, 09:40',
+          text: 'Complejo Cardenal Samoré registra 1.320 atenciones proyectadas hoy. Tránsito fluido en km 93 CH-215.'
+        },
+        {
+          id: 2,
+          nivel: 'operativo',
+          tag: 'REQUERIMIENTO OPERATIVO',
+          unit: 'Operaciones / Aseo',
+          time: 'Ayer, 17:20',
+          text: 'Refuerzo de retiro de residuos en borde costero Entre Lagos programado para viernes 18:00 hrs.'
+        },
+        {
+          id: 3,
+          nivel: 'operativo',
+          tag: 'ALERTA ROJA',
+          unit: 'Seguridad Pública / Insp.',
+          time: '24 Nov, 11:15',
+          text: 'Simulacro de protocolo cierre Paso Samoré por viento blanco: enlace COGRID y albergue verificados.'
+        }
+      ]
+    };
+
+    const scenarios = {
+      normal: {
+        desc: '15 dic – 15 mar · Célula Operativa semanal obligatoria y monitoreo Ruta CH-215.',
+        semaforo: 'SEMÁFORO OPERATIVO: NORMAL (VERDE)',
+        semaforoClass: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+        dotClass: 'bg-emerald-600',
+        slaBadge: 'SLA Validación: Máx. 4 hrs',
+        mainTitle: 'Operación Estival Fluida en Entre Lagos, Termas y Paso Fronterizo',
+        mainBody: 'Operación estándar reforzada de verano. Monitoreo semanal de ocupación y mantenimiento preventivo de espacios públicos.',
+        slaPct: '98%',
+        occVal: '68%',
+        occBadge: 'Media (45-75%)',
+        occBadgeClass: 'bg-amber-100 text-amber-900',
+        pasoVal: '1.320',
+        pasoBadge: 'Normal (<1.500)',
+        pasoBadgeClass: 'bg-emerald-100 text-emerald-900',
+        conafVal: '65%',
+        conafBadge: 'Capacidad OK',
+        conafBadgeClass: 'bg-emerald-100 text-emerald-900'
+      },
+      alerta: {
+        desc: 'Alta demanda estival · Activación de refuerzo de aseo y control vial preventivo.',
+        semaforo: 'SEMÁFORO OPERATIVO: ALERTA PREVENTIVA (AMARILLO)',
+        semaforoClass: 'bg-amber-100 text-amber-900 border-amber-300',
+        dotClass: 'bg-amber-500',
+        slaBadge: 'SLA Validación: Máx. 1 hr',
+        mainTitle: 'Alerta Preventiva: Refuerzo Operativo en Entre Lagos y Ruta CH-215',
+        mainBody: 'Aumento de flujo de visitantes y ocupación sobre umbral preventivo. Se coordina refuerzo de aseo y regulación vial.',
+        slaPct: '95%',
+        occVal: '82%',
+        occBadge: 'Saturación (>75%)',
+        occBadgeClass: 'bg-amber-200 text-amber-950',
+        pasoVal: '2.450',
+        pasoBadge: 'Alerta (1.5k-3k)',
+        pasoBadgeClass: 'bg-amber-200 text-amber-950',
+        conafVal: '84%',
+        conafBadge: 'Aforo Alto',
+        conafBadgeClass: 'bg-amber-200 text-amber-950'
+      },
+      roja: {
+        desc: 'Protocolo COGRID activo · Coordinación inmediata por cierre de ruta o contingencia.',
+        semaforo: 'SEMÁFORO OPERATIVO: CONTINGENCIA CRÍTICA (ROJA)',
+        semaforoClass: 'bg-red-100 text-red-900 border-red-300',
+        dotClass: 'bg-red-600',
+        slaBadge: 'SLA Validación: Máx. 30 min',
+        mainTitle: 'Alerta Roja: Protocolo de Contingencia y Coordinación COGRID Puyehue',
+        mainBody: 'Activación de respuesta rápida por alta presión en frontera/ruta o evento climático. Enlace directo con emergencias.',
+        slaPct: '99%',
+        occVal: '94%',
+        occBadge: 'Crítica (>90%)',
+        occBadgeClass: 'bg-red-200 text-red-950',
+        pasoVal: '3.180',
+        pasoBadge: 'Roja (>3.000)',
+        pasoBadgeClass: 'bg-red-200 text-red-950',
+        conafVal: '95%',
+        conafBadge: 'Restringido',
+        conafBadgeClass: 'bg-red-200 text-red-950'
+      }
+    };
+
+    function setView(viewName) {
+      ['feed', 'raci', 'sla', 'ruta', 'spitch'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+        const side = document.getElementById(`side-${v}`);
+        if (side) {
+          side.classList.remove('bg-[#e7f3ff]', 'text-[#134074]', 'font-bold');
+          side.classList.add('hover:bg-[#f0f2f5]', 'text-[#050505]', 'font-semibold');
+        }
+      });
+
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+      const activeSide = document.getElementById(`side-${viewName}`);
+      if (activeSide) {
+        activeSide.classList.add('bg-[#e7f3ff]', 'text-[#134074]', 'font-bold');
+        activeSide.classList.remove('hover:bg-[#f0f2f5]', 'text-[#050505]', 'font-semibold');
+      }
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.remove('bg-white/15', 'text-white', 'font-bold', 'border-b-2', 'border-sky-300');
+        btn.classList.add('text-sky-100/80', 'font-semibold');
+      });
+      const topNav = document.getElementById(`nav-${viewName}`);
+      if (topNav) {
+        topNav.classList.add('bg-white/15', 'text-white', 'font-bold', 'border-b-2', 'border-sky-300');
+        topNav.classList.remove('text-sky-100/80', 'font-semibold');
+      }
+    }
+
+    function setNivel(n) {
+      state.nivel = n;
+      document.querySelectorAll('.nivel-pill').forEach(p => {
+        p.classList.remove('bg-[#134074]', 'text-white', 'font-bold');
+        p.classList.add('bg-[#f0f2f5]', 'text-[#050505]', 'font-semibold');
+      });
+      const active = document.getElementById(`pill-${n}`);
+      if (active) {
+        active.classList.add('bg-[#134074]', 'text-white', 'font-bold');
+        active.classList.remove('bg-[#f0f2f5]', 'text-[#050505]', 'font-semibold');
+      }
+      renderFeed();
+    }
+
+    function changeScenario(key) {
+      state.scenario = key;
+      const s = scenarios[key];
+
+      document.getElementById('scenario-desc').textContent = s.desc;
+      const badge = document.getElementById('fb-semaforo-badge');
+      badge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-extrabold border ${s.semaforoClass}`;
+      document.getElementById('fb-semaforo-dot').className = `w-2 h-2 rounded-full pulse-dot ${s.dotClass}`;
+      document.getElementById('fb-semaforo-text').textContent = s.semaforo;
+      document.getElementById('fb-sla-badge').textContent = s.slaBadge;
+      document.getElementById('fb-main-title').textContent = s.mainTitle;
+      document.getElementById('fb-main-body').textContent = s.mainBody;
+      document.getElementById('side-sla').textContent = s.slaPct;
+
+      document.getElementById('fb-occ-val').textContent = s.occVal;
+      const occB = document.getElementById('fb-occ-badge');
+      occB.textContent = s.occBadge;
+      occB.className = `text-[10px] font-bold px-2 py-0.5 rounded ${s.occBadgeClass}`;
+
+      document.getElementById('fb-paso-val').textContent = s.pasoVal;
+      const pasoB = document.getElementById('fb-paso-badge');
+      pasoB.textContent = s.pasoBadge;
+      pasoB.className = `text-[10px] font-bold px-2 py-0.5 rounded ${s.pasoBadgeClass}`;
+
+      document.getElementById('fb-conaf-val').textContent = s.conafVal;
+      const conafB = document.getElementById('fb-conaf-badge');
+      conafB.textContent = s.conafBadge;
+      conafB.className = `text-[10px] font-bold px-2 py-0.5 rounded ${s.conafBadgeClass}`;
+    }
+
+    function likePost(key) {
+      state.likes[key] += 1;
+      if (key === 'main') {
+        document.getElementById('like-count-main').textContent = `Validar (${state.likes.main})`;
+        document.getElementById('fb-validadores').textContent = `${state.likes.main} personas`;
+      }
+    }
+
+    function focusComment() {
+      document.getElementById('comment-input-main').focus();
+    }
+
+    function addComment(e, target) {
+      e.preventDefault();
+      const input = document.getElementById(`comment-input-${target}`);
+      const val = input.value.trim();
+      if (!val) return;
+      const box = document.getElementById(`comments-${target}`);
+      const div = document.createElement('div');
+      div.className = 'bg-white rounded-xl px-3 py-2 border border-[#dadde1]/70';
+      div.innerHTML = `<span class="font-bold text-[#134074]">Coordinación Puyehue:</span> <span class="text-[#050505]">${val}</span>`;
+      box.appendChild(div);
+      input.value = '';
+    }
+
+    function addBitacoraItem(e) {
+      e.preventDefault();
+      const tag = document.getElementById('b-tag').value;
+      const unit = document.getElementById('b-unit').value.trim() || 'Célula Operativa';
+      const text = document.getElementById('b-text').value.trim();
+      if (!text) return;
+
+      const now = new Date();
+      const time = `Hoy, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      state.bitacora.unshift({
+        id: Date.now(),
+        nivel: 'operativo',
+        tag,
+        unit,
+        time,
+        text
+      });
+
+      document.getElementById('b-unit').value = '';
+      document.getElementById('b-text').value = '';
+      renderFeed();
+    }
+
+    function renderFeed() {
+      const search = (document.getElementById('global-search')?.value || '').toLowerCase();
+      const tagFilter = document.getElementById('bitacora-filter')?.value || 'ALL';
+      const list = document.getElementById('bitacora-list');
+
+      const items = state.bitacora.filter(item => {
+        const matchTag = tagFilter === 'ALL' || item.tag === tagFilter;
+        const matchNivel = state.nivel === 'todos' || item.nivel === state.nivel;
+        const matchSearch = !search ||
+          item.text.toLowerCase().includes(search) ||
+          item.unit.toLowerCase().includes(search) ||
+          item.tag.toLowerCase().includes(search);
+        return matchTag && matchNivel && matchSearch;
+      });
+
+      const styles = {
+        'ESTADO RUTA/PASO': 'bg-[#e7f3ff] text-[#134074] border-sky-200',
+        'REQUERIMIENTO OPERATIVO': 'bg-indigo-100 text-indigo-900 border-indigo-200',
+        'ALERTA ROJA': 'bg-red-100 text-red-900 border-red-200',
+        'REPORTE GREMIO': 'bg-amber-100 text-amber-900 border-amber-200'
+      };
+
+      list.innerHTML = items.map(it => `
+        <div class="p-3 rounded-xl bg-[#f7f8fa] border border-[#dadde1]">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded border ${styles[it.tag] || 'bg-slate-100 text-slate-800'}">[${it.tag}]</span>
+            <span class="text-[11px] text-[#65676b]">${it.time}</span>
+          </div>
+          <p class="text-xs text-[#050505] font-medium leading-snug">${it.text}</p>
+          <div class="text-[11px] text-[#65676b] mt-1.5">
+            Emisor: <strong class="text-[#134074]">${it.unit}</strong> · Volcado a Tablero Maestro
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openFormModal() {
+      document.getElementById('form-modal').classList.remove('hidden');
+    }
+    function closeFormModal() {
+      document.getElementById('form-modal').classList.add('hidden');
+    }
+
+    function submitFormReport(e) {
+      e.preventDefault();
+      const actor = document.getElementById('rf-actor').value.trim();
+      const tag = document.getElementById('rf-tag').value;
+      const detalle = document.getElementById('rf-detalle').value.trim();
+
+      if (tag === 'REPORTE GREMIO' && state.gremios < state.gremiosTotal) {
+        state.gremios += 1;
+        const pct = Math.round((state.gremios / state.gremiosTotal) * 100);
+        document.getElementById('side-gremios').textContent = `${pct}% (${state.gremios}/${state.gremiosTotal})`;
+      }
+
+      const now = new Date();
+      const time = `Hoy, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      state.bitacora.unshift({
+        id: Date.now(),
+        nivel: 'operativo',
+        tag,
+        unit: `${actor} (Formulario)`,
+        time,
+        text: detalle
+      });
+
+      closeFormModal();
+      e.target.reset();
+      setView('feed');
+      renderFeed();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      changeScenario('normal');
+      renderFeed();
+    });
+  </script>
+</body>
+</html>
